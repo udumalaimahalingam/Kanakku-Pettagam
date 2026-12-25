@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ledger install check</title>
+<style>body{font-family:system-ui,Arial,sans-serif;padding:16px;background:#F6F2EA;color:#14322B}
+button{padding:12px 16px;border-radius:12px;background:#14322B;color:#fff;border:0;font-weight:700;font-size:16px}
+pre{white-space:pre-wrap;background:#fff;padding:12px;border-radius:12px;font-size:14px;line-height:1.5;word-break:break-all}</style></head>
+<body><h2>Ledger install check</h2>
+<p>Press the button, then copy the result and send it to me.</p>
+<button id="run">Run check</button>
+<pre id="out">Press Run check</pre>
+<script>
+const out=document.getElementById('out');let log=[],deferred=null;
+const L=(k,v)=>log.push(k+': '+v);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;});
+function loadImg(src){return new Promise(res=>{const im=new Image();im.onload=()=>res('OK '+im.naturalWidth+'px');im.onerror=()=>res('FAILED');im.src=src})}
+async function run(){
+ log=[];
+ L('page URL',location.href);
+ L('secure (https)',String(isSecureContext));
+ L('running as installed app',matchMedia('(display-mode: standalone)').matches?'yes':'no');
+ try{
+  const r=await fetch('./manifest.json',{cache:'no-store'});
+  L('manifest.json HTTP status',r.status);
+  if(r.ok){const m=await r.json();
+   L('manifest name',m.name||'MISSING');
+   L('start_url',m.start_url||'MISSING');
+   L('display',m.display||'MISSING');
+   for(const ic of (m.icons||[])){L('icon '+ic.sizes,await loadImg(new URL(ic.src,location.href).href))}
+  }
+ }catch(e){L('manifest error',e.message)}
+ L('manifest link in page',document.querySelector('link[rel=manifest]')?'yes':'NO');
+ if('serviceWorker' in navigator){
+  const reg=await navigator.serviceWorker.getRegistration();
+  L('service worker registered',reg?'yes ('+reg.scope+')':'NO');
+  L('service worker controls this page',navigator.serviceWorker.controller?'yes':'no');
+  try{const s=await fetch('./sw.js',{cache:'no-store'});L('sw.js HTTP status',s.status)}catch(e){L('sw.js error',e.message)}
+ }else L('service worker','not supported in this browser');
+ L('install prompt ready',deferred?'YES - Install should work':'not yet (close and reopen this page, then run again)');
+ out.textContent=log.join('\n');
+}
+document.getElementById('run').onclick=run;
+addEventListener('load',()=>setTimeout(run,1500));
+</script></body></html>

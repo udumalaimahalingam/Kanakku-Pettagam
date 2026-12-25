@@ -1,4 +1,4 @@
-const V="ledger-v3";
+const V="ledger-v4";
 const CORE=["./","./index.html","./manifest.json","./icons/icon-192.png","./icons/icon-512.png","./favicon.png"];
 const CDN=["cdn.tailwindcss.com","cdn.jsdelivr.net","fonts.googleapis.com","fonts.gstatic.com"];
 self.addEventListener("install",e=>e.waitUntil((async()=>{
