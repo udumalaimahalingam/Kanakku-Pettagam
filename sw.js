@@ -1,5 +1,5 @@
-const V="ledger-v4";
-const CORE=["./","./index.html","./manifest.json","./icons/icon-192.png","./icons/icon-512.png","./favicon.png"];
+const V="ledger-v5";
+const CORE=["./","./index.html","./manifest.json","./icon-192.png","./icon-512.png","./favicon.png"];
 const CDN=["cdn.tailwindcss.com","cdn.jsdelivr.net","fonts.googleapis.com","fonts.gstatic.com"];
 self.addEventListener("install",e=>e.waitUntil((async()=>{
   const c=await caches.open(V);
